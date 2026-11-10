@@ -10,10 +10,8 @@ def run_experiment(sync_interval):
 
     env.reset(seed=42)
 
-    # Same goal for every experiment
     env.goal_position = (5, 3)
 
-    # Same starting positions for every experiment
     start_positions = [
         (0, 0),
         (7, 0),
@@ -32,8 +30,10 @@ def run_experiment(sync_interval):
             found_goal=(position == env.goal_position),
         )
 
-    # Information that has been shared with the whole team
     shared_visited = set()
+
+    total_updates_sent = 0
+    sync_count = 0
 
     max_rounds = 100
     goal_found = False
@@ -42,15 +42,20 @@ def run_experiment(sync_interval):
 
     for round_num in range(1, max_rounds + 1):
 
-        # Synchronize every K rounds
+        # Share only NEW observations every K rounds
         if (
             sync_interval is not None
             and (round_num - 1) % sync_interval == 0
         ):
+            sync_count += 1
+
             for agent in env.agents:
-                shared_visited.update(
-                    agent.visited.keys()
-                )
+                updates = agent.get_new_observations()
+
+                total_updates_sent += len(updates)
+
+                for x, y, timestep, result in updates:
+                    shared_visited.add((x, y))
 
         for agent in env.agents:
 
@@ -77,7 +82,6 @@ def run_experiment(sync_interval):
         if goal_found:
             break
 
-    # Team exploration statistics
     all_agent_cells = []
 
     for agent in env.agents:
@@ -102,7 +106,6 @@ def run_experiment(sync_interval):
         redundancy_fraction = 0.0
 
     return {
-        "sync_interval": sync_interval,
         "goal_found": goal_found,
         "winner": winner,
         "goal_round": goal_round,
@@ -110,11 +113,13 @@ def run_experiment(sync_interval):
         "unique_cells": unique_count,
         "duplicates": duplicate_exploration,
         "redundancy": redundancy_fraction,
+        "updates_sent": total_updates_sent,
+        "sync_count": sync_count,
     }
 
 
 settings = [
-    None,   # no sharing
+    None,
     20,
     5,
     1,
@@ -137,19 +142,33 @@ for setting in settings:
     print("Goal found:", result["goal_found"])
     print("Winning agent:", result["winner"])
     print("Goal round:", result["goal_round"])
+
     print(
         "Total agent-cell coverage:",
         result["total_agent_cells"],
     )
+
     print(
         "Unique team cells:",
         result["unique_cells"],
     )
+
     print(
         "Duplicate exploration:",
         result["duplicates"],
     )
+
     print(
         "Redundancy fraction:",
         round(result["redundancy"], 3),
+    )
+
+    print(
+        "Synchronization events:",
+        result["sync_count"],
+    )
+
+    print(
+        "Updates sent:",
+        result["updates_sent"],
     )
