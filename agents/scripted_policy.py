@@ -1,37 +1,96 @@
-def choose_action(agent, grid_size, shared_visited=None):
+def choose_action(
+    agent,
+    grid_size,
+    shared_visited=None,
+    seed=0,
+    round_num=0,
+):
+    import numpy as np
+
     x, y = agent.position
 
-    # Cells this agent already knows have been checked
-    known_visited = set(agent.visited.keys())
+    known_visited = set(
+        agent.visited.keys()
+    )
 
-    # Later, MPI/shared information can be added here
     if shared_visited is not None:
-        known_visited = known_visited.union(shared_visited)
+        known_visited.update(
+            shared_visited
+        )
 
-    # Find all cells that are still unknown
-    unvisited = []
+    # Find nearest unexplored cells.
+    min_distance = None
+    candidates = []
 
-    for ty in range(grid_size):
-        for tx in range(grid_size):
-            if (tx, ty) not in known_visited:
-                distance = abs(tx - x) + abs(ty - y)
-                unvisited.append((distance, tx, ty))
+    for target_y in range(grid_size):
 
-    # Entire grid has been explored
-    if not unvisited:
+        for target_x in range(grid_size):
+
+            target = (
+                target_x,
+                target_y,
+            )
+
+            if target in known_visited:
+                continue
+
+            distance = (
+                abs(target_x - x)
+                + abs(target_y - y)
+            )
+
+            if (
+                min_distance is None
+                or distance < min_distance
+            ):
+                min_distance = distance
+                candidates = [target]
+
+            elif distance == min_distance:
+                candidates.append(target)
+
+    if not candidates:
         return None
 
-    # Choose nearest unexplored cell
-    unvisited.sort()
-    _, target_x, target_y = unvisited[0]
+    # Deterministic random tie-breaking.
+    #
+    # Same:
+    #   seed
+    #   agent_id
+    #   round
+    #
+    # => same choice on every MPI rank.
+    rng = np.random.default_rng(
+        np.random.SeedSequence(
+            [
+                int(seed),
+                int(agent.agent_id),
+                int(round_num),
+            ]
+        )
+    )
 
-    # Move one step toward it
+    target_index = int(
+        rng.integers(
+            0,
+            len(candidates),
+        )
+    )
+
+    target_x, target_y = (
+        candidates[target_index]
+    )
+
+    # Move one step toward target.
     if target_x > x:
         return "right"
+
     if target_x < x:
         return "left"
+
     if target_y > y:
         return "up"
+
     if target_y < y:
         return "down"
 
