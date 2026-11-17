@@ -54,7 +54,7 @@ class GridWorld:
             )
         )
 
-    def reset(self, seed=None):
+    def reset(self, seed=None, agent_ids=None):
         if seed is None:
             seed = int(
                 np.random.default_rng().integers(
@@ -67,8 +67,9 @@ class GridWorld:
         self.step_count = 0
         self.agents = []
 
-        for agent_id in range(self.num_agents):
+        ids = range(self.num_agents) if agent_ids is None else agent_ids
 
+        for agent_id in ids:
             position = self.sample_agent_position(
                 seed=self.seed,
                 agent_id=agent_id,
