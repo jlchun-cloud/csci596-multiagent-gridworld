@@ -1,0 +1,11 @@
+name: csci596-gridworld
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - matplotlib
+  - pytest
+  - pip:
+      - mpi4py>=4.0
