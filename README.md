@@ -101,11 +101,30 @@ We next ran a 10-seed pilot using:
 
 The strongest preliminary pattern is that more frequent sharing substantially reduces redundant exploration. Goal-finding time improves on average but is more variable: in some seeds, sharing changes the search pattern in a way that reaches the particular goal later.
 
-![Redundancy vs sharing](figures/redundancy_vs_sharing_10seeds.png)
+### Exploration behavior
+
+The figure above compares the same 64×64 GridWorld with 8 agents over 200 simulation rounds under two conditions: no sharing and sharing every round (`K=1`). For this illustrative seed, the no-sharing condition did not reach the goal within the 200-round window and had 21.7% redundant exploration. With `K=1`, the team reached the goal at round 124 and redundancy decreased to 8.5%. This visualization gives an intuitive example of how shared information helps agents avoid re-exploring cells that teammates have already checked.
+
+### Goal-finding variability across seeds
+
+![Per-seed goal-finding variability](figures/goal_round_per_seed_10seeds.png)
+
+Each line represents one random seed evaluated under all four sharing conditions. Lower goal rounds indicate faster goal discovery. The plot shows that communication often improves performance, but there is still substantial variability across environments. Some seeds benefit dramatically from more frequent sharing, while a few show smaller improvements or non-monotonic changes because the exploration trajectories differ.
+
+### Mean goal-finding time
 
 ![Goal round vs sharing](figures/goal_round_vs_sharing_10seeds.png)
 
+This bar chart summarizes the average goal-finding time across the 10-seed pilot. Mean goal round decreases from 492.3 with no sharing to 334.8 for `K=20`, 307.4 for `K=5`, and 275.5 for `K=1`. On average, more frequent sharing helps the team locate the hidden goal faster.
+
+### Redundant exploration
+
+![Redundancy vs sharing](figures/redundancy_vs_sharing_10seeds.png)
+
+This figure shows the mean redundancy rate across the same 10 seeds. Redundancy falls sharply from 27.8% with no sharing to 8.4% for `K=20`, 6.5% for `K=5`, and 4.2% for `K=1`. This is the clearest behavioral result: communication substantially reduces duplicate work across agents.
+
 > **Note:** These are preliminary 10-seed pilot results. The final analysis will use more seeds and will separately evaluate MPI runtime and synchronization cost.
+
 
 ## Repository Structure
 
