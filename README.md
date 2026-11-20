@@ -13,7 +13,21 @@ The project asks two linked questions:
 
 The core implementation uses a deterministic scripted search policy rather than reinforcement learning so that communication and scaling effects can be measured cleanly.
 
+## Exploration Visualization
+
+The figure below compares the same 64×64 GridWorld with 8 agents over 200 simulation rounds.
+
+- Left: no information sharing between agents
+- Right: agents share newly explored cells every round (`K=1`)
+
+![Exploration comparison](figures/exploration_no_sharing_vs_k1.png)
+
+For this illustrative seed, the no-sharing condition did not reach the goal within 200 rounds and had 21.7% redundant exploration. With `K=1`, the team reached the goal at round 124 and redundancy decreased to 8.5%.
+
+This visualization illustrates how shared exploration information can reduce repeated coverage. Aggregate conclusions are based on the multi-seed experiments rather than this single example.
+
 ## System
+
 
 Each agent stores local visited-cell information. A new observation has the form:
 
