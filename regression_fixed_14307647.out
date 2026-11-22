@@ -1,0 +1,32 @@
+P=1 K=[]
+{"seed": 42, "K": null, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 0, "updates_sent": 0}
+P=2 K=[]
+{"seed": 42, "K": null, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 0, "updates_sent": 0}
+P=4 K=[]
+{"seed": 42, "K": null, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 0, "updates_sent": 0}
+P=8 K=[]
+{"seed": 42, "K": null, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 0, "updates_sent": 0}
+P=1 K=[--K 20]
+{"seed": 42, "K": 20, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 1, "updates_sent": 4}
+P=2 K=[--K 20]
+{"seed": 42, "K": 20, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 1, "updates_sent": 4}
+P=4 K=[--K 20]
+{"seed": 42, "K": 20, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 1, "updates_sent": 4}
+P=8 K=[--K 20]
+{"seed": 42, "K": 20, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 1, "updates_sent": 4}
+P=1 K=[--K 5]
+{"seed": 42, "K": 5, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 1, "updates_sent": 4}
+P=2 K=[--K 5]
+{"seed": 42, "K": 5, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 1, "updates_sent": 4}
+P=4 K=[--K 5]
+{"seed": 42, "K": 5, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 1, "updates_sent": 4}
+P=8 K=[--K 5]
+{"seed": 42, "K": 5, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 22, "duplicate_exploration": 2, "sync_events": 1, "updates_sent": 4}
+P=1 K=[--K 1]
+{"seed": 42, "K": 1, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 24, "duplicate_exploration": 0, "sync_events": 5, "updates_sent": 20}
+P=2 K=[--K 1]
+{"seed": 42, "K": 1, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 24, "duplicate_exploration": 0, "sync_events": 5, "updates_sent": 20}
+P=4 K=[--K 1]
+{"seed": 42, "K": 1, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 24, "duplicate_exploration": 0, "sync_events": 5, "updates_sent": 20}
+P=8 K=[--K 1]
+{"seed": 42, "K": 1, "goal_round": 5, "winner": 1, "total_agent_cells": 24, "unique_cells": 24, "duplicate_exploration": 0, "sync_events": 5, "updates_sent": 20}

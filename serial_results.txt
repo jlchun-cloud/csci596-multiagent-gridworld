@@ -1,0 +1,52 @@
+
+-------------------------
+No sharing
+-------------------------
+Goal found: True
+Winning agent: 1
+Goal round: 5
+Total agent-cell coverage: 24
+Unique team cells: 22
+Duplicate exploration: 2
+Redundancy fraction: 0.083
+Synchronization events: 0
+Updates sent: 0
+
+-------------------------
+K = 20
+-------------------------
+Goal found: True
+Winning agent: 1
+Goal round: 5
+Total agent-cell coverage: 24
+Unique team cells: 22
+Duplicate exploration: 2
+Redundancy fraction: 0.083
+Synchronization events: 1
+Updates sent: 4
+
+-------------------------
+K = 5
+-------------------------
+Goal found: True
+Winning agent: 1
+Goal round: 5
+Total agent-cell coverage: 24
+Unique team cells: 22
+Duplicate exploration: 2
+Redundancy fraction: 0.083
+Synchronization events: 1
+Updates sent: 4
+
+-------------------------
+K = 1
+-------------------------
+Goal found: True
+Winning agent: 1
+Goal round: 5
+Total agent-cell coverage: 24
+Unique team cells: 24
+Duplicate exploration: 0
+Redundancy fraction: 0.0
+Synchronization events: 5
+Updates sent: 20
