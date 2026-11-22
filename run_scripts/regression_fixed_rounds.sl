@@ -18,6 +18,7 @@ export PYTHONPATH=.
 
 OUT=regression_fixed_rounds_out
 mkdir -p $OUT
+echo "job started $(date)  python=$(command -v python)"
 
 for P in 1 2 3 5 8; do
   : > $OUT/mpi_$P.raw
@@ -29,14 +30,14 @@ for P in 1 2 3 5 8; do
     done
   done
   sort $OUT/mpi_$P.raw > $OUT/mpi_$P.jsonl
-done
 
-echo "P=1 lines: $(wc -l < $OUT/mpi_1.jsonl) (expect 12)"
-for P in 2 3 5 8; do
-  if diff -q $OUT/mpi_1.jsonl $OUT/mpi_$P.jsonl > /dev/null; then
+  if [ $P -eq 1 ]; then
+    echo "P=1: $(wc -l < $OUT/mpi_1.jsonl) lines (expect 12) - reference"
+  elif diff -q $OUT/mpi_1.jsonl $OUT/mpi_$P.jsonl > /dev/null; then
     echo "P=$P: PASS (identical to P=1)"
   else
     echo "P=$P: FAIL"
     diff $OUT/mpi_1.jsonl $OUT/mpi_$P.jsonl | head -10
   fi
 done
+echo "job finished $(date)"

@@ -157,7 +157,13 @@ PYTHONPATH=. python tests/test_sharing.py
 Submit the MPI fixed-layout regression:
 
 ```bash
-sbatch run_scripts/mpi.sh
+sbatch run_scripts/regression_fixed.sl
+```
+
+Submit the randomized serial-vs-MPI regression (1/2/3/5/8 ranks):
+
+```bash
+sbatch run_scripts/regression_random.sl
 ```
 
 Submit the 10-seed behavioral pilot:
@@ -166,7 +172,7 @@ Submit the 10-seed behavioral pilot:
 sbatch run_scripts/many_seeds_pilot.sh
 ```
 
-See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for environment details.
+See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for environment details and the full list of experiment scripts.
 
 ## Metrics
 

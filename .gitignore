@@ -8,3 +8,4 @@ results/*.txt
 .backup_repo_polish_*/
 regression_fixed_rounds_out/
 calibrate_out/
+regression_random_out/
