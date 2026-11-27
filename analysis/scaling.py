@@ -77,6 +77,8 @@ def filter_runs(runs, args):
             continue
         if args.rounds is not None and d["rounds_run"] != args.rounds:
             continue
+        if args.policy is not None and d.get("policy", "scan") != args.policy:
+            continue
         out.append(d)
     return out
 
@@ -85,6 +87,11 @@ def check_config(runs, mode):
     """Refuse to mix different experiments in one summary."""
     if not all(d.get("fixed_rounds") for d in runs):
         sys.exit("error: some runs were not --fixed-rounds; timings are not comparable")
+    # runs from before --policy existed have no field and used the full scan
+    policies = {d.get("policy", "scan") for d in runs}
+    if len(policies) > 1:
+        sys.exit(f"error: several policies mixed: {sorted(policies)}\n"
+                 "       use --policy to select one")
     if mode == "strong":
         configs = {(d["grid"], d["agents"], d["rounds_run"]) for d in runs}
         if len(configs) > 1:
@@ -314,6 +321,8 @@ def main():
     p.add_argument("--grid", type=int, help="keep only this grid size")
     p.add_argument("--agents", type=int, help="keep only this agent count")
     p.add_argument("--rounds", type=int, help="keep only this round count")
+    p.add_argument("--policy", choices=["scan", "ring"],
+                   help="keep only this policy (runs without the field count as scan)")
     args = p.parse_args()
 
     runs = filter_runs(load(args.inputs), args)

@@ -2,9 +2,12 @@ import argparse
 import json
 from mpi4py import MPI
 
-from agents.scripted_policy import choose_action
+from agents import ring_policy, scripted_policy
 from env.gridworld import GridWorld
 from mpi_search.mpi_driver import run_search, my_agent_ids
+
+POLICIES = {"scan": scripted_policy.choose_action,
+            "ring": ring_policy.choose_action}
 
 FIXED_GOAL = (5, 3)
 FIXED_STARTS = [(0, 0), (7, 0), (0, 7), (7, 7)]
@@ -39,6 +42,9 @@ p.add_argument("--fixed-rounds", action="store_true",
                help="ignore the goal; run exactly --max-rounds (scaling runs)")
 p.add_argument("--timing", action="store_true",
                help="also print ranks, rounds and timing fields")
+p.add_argument("--policy", choices=POLICIES, default="scan",
+               help="scan: full-grid scan (agents.scripted_policy); "
+                    "ring: expanding search, same moves, faster (agents.ring_policy)")
 args = p.parse_args()
 
 if args.fixed_layout:
@@ -46,7 +52,7 @@ if args.fixed_layout:
 
 comm = MPI.COMM_WORLD
 world = make_rank_world(comm, args.grid, args.agents, args.seed, args.fixed_layout)
-result = run_search(comm, world, choose_action, args.K, args.max_rounds,
+result = run_search(comm, world, POLICIES[args.policy], args.K, args.max_rounds,
                     fixed_rounds=args.fixed_rounds)
 
 if comm.Get_rank() == 0:
@@ -55,7 +61,7 @@ if comm.Get_rank() == 0:
             "duplicate_exploration", "sync_events", "updates_sent"]
     out = {"seed": args.seed, "K": args.K, **{k: result[k] for k in keys}}
     if args.timing:
-        out.update(grid=args.grid, agents=args.agents,
+        out.update(policy=args.policy, grid=args.grid, agents=args.agents,
                    fixed_rounds=args.fixed_rounds,
                    **{k: result[k] for k in
                       ["ranks", "rounds_run", "time_total_max", "time_sync_max",

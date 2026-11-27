@@ -47,7 +47,10 @@ python -c "from mpi4py import MPI; print(MPI.Get_library_version())"
 
 ```bash
 PYTHONPATH=. python tests/test_sharing.py
+PYTHONPATH=. python tests/test_ring_policy.py
 ```
+
+`test_ring_policy.py` checks that the expanding-search policy (`--policy ring`, below) makes exactly the same moves as the full-grid scan in 100 serial runs.
 
 ## Experiment scripts
 
@@ -56,7 +59,7 @@ All Slurm scripts are in `run_scripts/` and should be submitted from the reposit
 | Script | Purpose | Output |
 | --- | --- | --- |
 | `regression_fixed.sl` | Fixed 8×8 layout, 4 agents, `P = 1, 2, 4, 8` | `regression_fixed_JOBID.out` |
-| `regression_random.sl` | Random 16×16 layouts, 8 agents, 5 seeds; MPI vs. serial reference at `P = 1, 2, 3, 5, 8` | `regression_random_JOBID.out`, `regression_random_out/` |
+| `regression_random.sl` | Random 16×16 layouts, 8 agents, 5 seeds; MPI vs. serial reference at `P = 1, 2, 3, 5, 8`, plus `--policy ring` at `P = 1, 3, 8` | `regression_random_JOBID.out`, `regression_random_out/` |
 | `regression_fixed_rounds.sl` | `--fixed-rounds` mode (used for scaling); `P = 2, 3, 5, 8` vs. `P = 1` | `regression_fixed_rounds_JOBID.out`, `regression_fixed_rounds_out/` |
 | `calibrate_workload.sl` | Single-rank timing of candidate scaling workloads | `calibrate_JOBID.out`, `calibrate_out/` |
 | `strong_scaling.sl` | Strong scaling: 256×256, 128 agents, 150 rounds, `P = 1…64`, 3 reps | `strong_JOBID.out` |
@@ -80,7 +83,7 @@ Randomized layouts against the serial reference (`tests/test_serial_reference.py
 sbatch run_scripts/regression_random.sl
 ```
 
-Each rank count prints `PASS (identical to serial)` when its sorted output matches the serial run exactly. `P = 3` and `P = 5` cover rank counts that do not divide the number of agents evenly.
+Each rank count prints `PASS (identical to serial)` when its sorted output matches the serial run exactly. `P = 3` and `P = 5` cover rank counts that do not divide the number of agents evenly. The `ring P=...` lines run the expanding-search policy under MPI against the same full-scan serial reference.
 
 Fixed-rounds mode:
 
@@ -132,10 +135,13 @@ Weak-scaling runs should keep approximate work per rank constant while increasin
 
 ### Scaling flags
 
-`mpi_search.run_gridworld_mpi` provides two flags for timing runs:
+`mpi_search.run_gridworld_mpi` provides these flags for timing runs:
 
 - `--fixed-rounds`: ignore the goal and run exactly `--max-rounds` rounds, so every rank count performs the same simulated work. The per-round goal-check `allreduce` is skipped in this mode.
-- `--timing`: add timing fields to the JSON output.
+- `--timing`: add timing fields (and `policy`) to the JSON output.
+- `--policy {scan,ring}`: how each agent finds its nearest unexplored cell. `scan` (default, `agents/scripted_policy.py`) checks every cell of the grid. `ring` (`agents/ring_policy.py`) checks cells at distance 0, 1, 2, … and stops at the first distance with an unexplored cell. Both make identical moves and give identical behavioral results, but `ring` costs about the same per agent at any grid size, while `scan` grows with grid area. Timings from the two are not comparable.
+
+The existing strong/weak scaling results (`results/{strong,weak}_scaling.csv`) were measured with `scan`. With `ring`, compute per agent-round is several hundred times smaller, so a much larger workload is needed and the calibration should be rerun.
 
 Timing fields (seconds, maximum over ranks unless noted):
 
@@ -167,6 +173,6 @@ python analysis/scaling.py strong strong_JOBID.out --csv results/strong_scaling.
 python analysis/scaling.py weak   weak_JOBID.out   --csv results/weak_scaling.csv   --outdir figures
 ```
 
-The script reads every `--timing` JSON line in the given files, takes the median over repeated runs of the same `(K, P)`, and prints a summary table. Strong-scaling speedup is `T(P0)·P0 / T(P)` relative to the smallest rank count `P0` (normally 1); efficiency is speedup / `P`. Weak-scaling efficiency is `T(P0) / T(P)`. It refuses to mix different problem sizes (strong) or different agents-per-rank (weak); use `--grid`, `--agents`, or `--rounds` to select one experiment from a mixed file.
+The script reads every `--timing` JSON line in the given files, takes the median over repeated runs of the same `(K, P)`, and prints a summary table. Strong-scaling speedup is `T(P0)·P0 / T(P)` relative to the smallest rank count `P0` (normally 1); efficiency is speedup / `P`. Weak-scaling efficiency is `T(P0) / T(P)`. It refuses to mix different problem sizes (strong) or different agents-per-rank (weak); use `--grid`, `--agents`, `--rounds`, or `--policy` to select one experiment from a mixed file. Runs without a `policy` field (from before the flag existed) count as `scan`.
 
 Figures written: `{strong,weak}_runtime.png`, `strong_speedup.png`, `{strong,weak}_efficiency.png`, `{strong,weak}_comm_fraction.png`, `{strong,weak}_wait_fraction.png`.

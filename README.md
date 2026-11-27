@@ -70,6 +70,8 @@ To make results independent of rank count and execution order:
 
 These changes allow the same simulated problem to be distributed across different numbers of MPI ranks without changing the behavior.
 
+The policy moves each agent toward a nearest unexplored cell. Two implementations make identical moves: the default full-grid scan (`agents/scripted_policy.py`) and an expanding search (`agents/ring_policy.py`, `--policy ring`) that checks cells at distance 1, 2, 3, … and stops at the first unexplored one, so its cost does not grow with grid size.
+
 ## MPI Regression Validation
 
 A fixed 8×8 regression test with 4 agents was run using `P = 1, 2, 4, 8` MPI ranks. For every communication setting, the behavioral result was identical across rank counts.
