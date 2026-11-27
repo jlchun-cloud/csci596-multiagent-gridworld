@@ -62,6 +62,7 @@ All Slurm scripts are in `run_scripts/` and should be submitted from the reposit
 | `regression_random.sl` | Random 16×16 layouts, 8 agents, 5 seeds; MPI vs. serial reference at `P = 1, 2, 3, 5, 8`, plus `--policy ring` at `P = 1, 3, 8` | `regression_random_JOBID.out`, `regression_random_out/` |
 | `regression_fixed_rounds.sl` | `--fixed-rounds` mode (used for scaling); `P = 2, 3, 5, 8` vs. `P = 1` | `regression_fixed_rounds_JOBID.out`, `regression_fixed_rounds_out/` |
 | `calibrate_workload.sl` | Single-rank timing of candidate scaling workloads | `calibrate_JOBID.out`, `calibrate_out/` |
+| `calibrate_ring.sl` | Single-rank timing, sync cost and peak memory of larger workloads for `--policy ring` | `calibrate_ring_JOBID.out`, `calibrate_ring_out/` |
 | `strong_scaling.sl` | Strong scaling: 256×256, 128 agents, 150 rounds, `P = 1…64`, 3 reps | `strong_JOBID.out` |
 | `weak_scaling.sl` | Weak scaling: 256×256, 8 agents/rank, 100 rounds, `P = 1…64`, 3 reps | `weak_JOBID.out` |
 | `many_seeds_pilot.sh` | 10-seed behavioral pilot (64×64, 8 agents) | `manyseed_pilot_JOBID.out` |
