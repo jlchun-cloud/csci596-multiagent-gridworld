@@ -124,6 +124,7 @@ def summarize(runs, mode):
             "mode": mode,
             "K": k,
             "sharing": sharing_label(k),
+            "policy": ds[0].get("policy", "scan"),
             "grid": ds[0]["grid"],
             "agents": ds[0]["agents"],
             "rounds": ds[0]["rounds_run"],
@@ -169,7 +170,7 @@ FIELDS = ["mode", "K", "sharing", "grid", "agents", "rounds", "ranks", "n_reps",
           "time_total_median", "time_total_min", "time_total_max",
           "time_compute_max", "time_compute_mean", "time_sync", "time_wait",
           "time_comm", "time_goalcheck", "comm_frac", "wait_frac",
-          "load_imbalance", "baseline_ranks", "speedup", "efficiency"]
+          "load_imbalance", "baseline_ranks", "speedup", "efficiency", "policy"]
 
 
 def write_csv(rows, path):
@@ -264,6 +265,8 @@ def plot(rows, mode, outdir):
         desc = f'{r0["grid"]}×{r0["grid"]} grid, {r0["agents"]} agents, {r0["rounds"]} rounds'
     else:
         desc = f'{r0["agents"] // r0["ranks"]} agents/rank, {r0["rounds"]} rounds'
+    if r0["policy"] != "scan":
+        desc += f', {r0["policy"]} policy'
 
     M = mode.capitalize()
     strong = mode == "strong"

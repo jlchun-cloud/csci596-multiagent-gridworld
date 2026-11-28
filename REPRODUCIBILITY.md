@@ -65,6 +65,8 @@ All Slurm scripts are in `run_scripts/` and should be submitted from the reposit
 | `calibrate_ring.sl` | Single-rank timing, sync cost and peak memory of larger workloads for `--policy ring` | `calibrate_ring_JOBID.out`, `calibrate_ring_out/` |
 | `strong_scaling.sl` | Strong scaling: 256×256, 128 agents, 150 rounds, `P = 1…64`, 3 reps | `strong_JOBID.out` |
 | `weak_scaling.sl` | Weak scaling: 256×256, 8 agents/rank, 100 rounds, `P = 1…64`, 3 reps | `weak_JOBID.out` |
+| `strong_scaling_ring.sl` | Strong scaling, `--policy ring`: 4096×4096, 32768 agents, 150 rounds, `P = 1…64`, 3 reps | `strong_ring_JOBID.out` |
+| `weak_scaling_ring.sl` | Weak scaling, `--policy ring`: 512 agents/rank, grid grows with `P` (512 cells/agent), 150 rounds, 5 reps | `weak_ring_JOBID.out` |
 | `many_seeds_pilot.sh` | 10-seed behavioral pilot (64×64, 8 agents) | `manyseed_pilot_JOBID.out` |
 | `many_seeds_50.sh` | 50-seed behavioral study (64×64, 8 agents) | `manyseed_50_JOBID.out` |
 
@@ -172,7 +174,13 @@ This runs each candidate grid size and agent count for 50 rounds on one rank and
 ```bash
 python analysis/scaling.py strong strong_JOBID.out --csv results/strong_scaling.csv --outdir figures
 python analysis/scaling.py weak   weak_JOBID.out   --csv results/weak_scaling.csv   --outdir figures
+
+# --policy ring runs: separate CSVs and figure folder so the full-scan results are kept
+python analysis/scaling.py strong strong_ring_JOBID.out --csv results/strong_scaling_ring.csv --outdir figures/ring
+python analysis/scaling.py weak   weak_ring_JOBID.out   --csv results/weak_scaling_ring.csv   --outdir figures/ring
 ```
+
+In `weak_scaling_ring.sl` the grid grows with `P` so that agent density stays constant (the ring policy's cost per agent does not depend on grid size). The ring scaling scripts request memory per job (`--mem=120G`) rather than per CPU, because the one-rank run of the largest problem needs about 3.5 GB.
 
 The script reads every `--timing` JSON line in the given files, takes the median over repeated runs of the same `(K, P)`, and prints a summary table. Strong-scaling speedup is `T(P0)·P0 / T(P)` relative to the smallest rank count `P0` (normally 1); efficiency is speedup / `P`. Weak-scaling efficiency is `T(P0) / T(P)`. It refuses to mix different problem sizes (strong) or different agents-per-rank (weak); use `--grid`, `--agents`, `--rounds`, or `--policy` to select one experiment from a mixed file. Runs without a `policy` field (from before the flag existed) count as `scan`.
 
