@@ -16,6 +16,8 @@ Weak scaling (fixed work per rank, vary P):
 Time fractions (each is a max over ranks, so they need not sum to 1):
     comm_frac  = (time_sync_max - time_wait_max) / time_total_max
     wait_frac  = time_wait_max / time_total_max
+Without sharing (K=None) there is no sync barrier, so wait is not measured:
+wait_frac is left empty and those runs are not drawn in the wait plot.
 
 Examples:
     python analysis/scaling.py strong strong_*.out \
@@ -118,7 +120,9 @@ def summarize(runs, mode):
     for (k, p), ds in groups.items():
         total = [d["time_total_max"] for d in ds]
         sync = med([d["time_sync_max"] for d in ds])
-        wait = med([d["time_wait_max"] for d in ds])
+        # Without sharing there is no sync and so no timed barrier: imbalance
+        # wait is not measured (it is not zero). Leave it empty.
+        wait = med([d["time_wait_max"] for d in ds]) if k is not None else None
         t = med(total)
         rows.append({
             "mode": mode,
@@ -137,10 +141,10 @@ def summarize(runs, mode):
             "time_compute_mean": med([d["time_compute_mean"] for d in ds]),
             "time_sync": sync,
             "time_wait": wait,
-            "time_comm": sync - wait,
+            "time_comm": sync - (wait or 0.0),
             "time_goalcheck": med([d["time_goalcheck_max"] for d in ds]),
-            "comm_frac": (sync - wait) / t if t else None,
-            "wait_frac": wait / t if t else None,
+            "comm_frac": (sync - (wait or 0.0)) / t if t else None,
+            "wait_frac": wait / t if (t and wait is not None) else None,
             "load_imbalance": med([d["load_imbalance"] for d in ds
                                    if d["load_imbalance"] is not None]),
         })
@@ -294,10 +298,14 @@ def plot(rows, mode, outdir):
                   f"{M} scaling: communication share", desc,
                   os.path.join(outdir, f"{mode}_comm_fraction.png"), ranks,
                   ylim=(0, None), percent=True)
-    line_plot(rows, "wait_frac", "Waiting for slower ranks (% of runtime)",
-              f"{M} scaling: load-imbalance wait", desc,
-              os.path.join(outdir, f"{mode}_wait_fraction.png"), ranks,
-              ylim=(0, None), percent=True)
+    # No-sharing runs have no barrier, so their wait is not measured; plotting
+    # them at 0 would read as "no imbalance".
+    if shared:
+        line_plot(shared, "wait_frac", "Waiting for slower ranks (% of runtime)",
+                  f"{M} scaling: load-imbalance wait",
+                  desc + " · no-sharing runs have no barrier, so wait is not measured",
+                  os.path.join(outdir, f"{mode}_wait_fraction.png"), ranks,
+                  ylim=(0, None), percent=True)
 
 
 def print_table(rows, mode):
@@ -309,8 +317,9 @@ def print_table(rows, mode):
         line = f'{r["sharing"]:>10} {r["ranks"]:>4} {r["n_reps"]:>3} {r["time_total_median"]:>9.3f} '
         if mode == "strong":
             line += f'{r["speedup"]:>8.2f} '
+        wait = f'{100 * r["wait_frac"]:>5.1f}%' if r["wait_frac"] is not None else f'{"-":>6}'
         line += (f'{100 * r["efficiency"]:>5.1f}% {100 * r["comm_frac"]:>5.1f}% '
-                 f'{100 * r["wait_frac"]:>5.1f}% {r["load_imbalance"] or 0:>6.3f}')
+                 f'{wait} {r["load_imbalance"] or 0:>6.3f}')
         print(line)
 
 

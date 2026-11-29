@@ -208,8 +208,10 @@ Parallel-performance metrics (final experiments):
 - [x] Fixed-layout MPI regression test (1/2/4/8 ranks)
 - [x] 10-seed 64×64 behavioral pilot
 - [ ] 50–100 seed behavioral study
-- [ ] Strong scaling
-- [ ] Weak scaling
+- [x] Strong scaling (full-scan policy, 1–64 ranks)
+- [x] Weak scaling (full-scan policy, 1–64 ranks)
+- [x] Expanding-search policy (identical moves, cost independent of grid size)
+- [x] Strong/weak scaling with the expanding-search policy
 - [ ] Final visualization suite
 - [ ] Optional dynamic-goal / stale-information extension
 
