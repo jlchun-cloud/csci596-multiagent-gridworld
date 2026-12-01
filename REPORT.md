@@ -356,6 +356,8 @@ Runtime, sync time, and memory all grow in proportion to the number of agents. A
 
 *Table: strong-scaling parallel efficiency with the expanding search, median of 3 runs.*
 
+![Strong scaling efficiency, expanding search](figures/ring/strong_efficiency.png)
+
 **Weak scaling.** 512 agents per rank, with the grid growing so that density stays at 1 agent per 512 cells (512² at `P = 1` to 4096² at `P = 64`), 150 rounds, 5 repetitions. `T(1)` is 1.36–1.43 s.
 
 | `P` | No sharing | `K = 20` | `K = 5` | `K = 1` |
@@ -370,7 +372,9 @@ Runtime, sync time, and memory all grow in proportion to the number of agents. A
 
 *Table: weak-scaling efficiency with the expanding search, median of 5 runs.*
 
-**Without sharing, the simulation now scales almost perfectly.** Strong scaling reaches 59× on 64 ranks (92% efficiency), and weak efficiency is 89% at `P = 64` with the grid growing 64-fold in area. Load imbalance stays at 1.00–1.05 in both experiments, far below the 1.11–1.20 seen with the full scan, and barrier wait in the sharing runs stays at or below about 6% of runtime. We did not investigate why the imbalance is so much smaller with this policy.
+![Weak scaling efficiency, expanding search](figures/ring/weak_efficiency.png)
+
+**Without sharing, the simulation now scales almost perfectly.** Strong scaling reaches 59× on 64 ranks (92% efficiency), and weak efficiency is 89% at `P = 64` with the grid growing 64-fold in area. Load imbalance stays at 1.00–1.06 in both experiments, far below the 1.11–1.20 seen with the full scan, and barrier wait in the sharing runs is at most 6.8% of runtime. We did not investigate why the imbalance is so much smaller with this policy.
 
 **With any sharing, synchronization dominates.** At `P = 64`, synchronization excluding barrier wait takes 55–58% of runtime for every sharing interval. Strong speedup falls to 22–26× and weak efficiency to 34–38%. For `K = 1`, the results are close to the prediction: 22.4× against about 20×, and 33.7% against about 30%. The measured speedup is a little better than predicted, probably because part of the sync time, packing each rank's own new cells, does shrink with `P`.
 
