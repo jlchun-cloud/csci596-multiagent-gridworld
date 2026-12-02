@@ -42,6 +42,14 @@ Julia Chun · Vaidehi — CSCI 596
 
 ---
 
+## Animated multi-agent exploration
+
+![w:790](visualization/replay/journal/media/exploration.gif)
+
+<span class="small">24×24 visualization run · 8 agents · 4 MPI ranks · ring policy · K = 5. Numbered agents follow fading trails colored by MPI rank. Map colors distinguish first observations and repeats. The heatmap counts cumulative observations per cell.</span>
+
+---
+
 ## Sharing helps the search
 
 ![w:560](figures/redundancy_vs_sharing_10seeds.png) ![w:560](figures/goal_round_vs_sharing_10seeds.png)
@@ -53,6 +61,14 @@ Duplicate exploration **27.8% → 4.2%** · Mean rounds to goal **492 → 276**
 </div>
 
 <span class="small">10 seeds, 64×64 grid, 8 agents.</span>
+
+---
+
+## Animated communication comparison
+
+![w:790](visualization/replay/journal/media/sharing-comparison.gif)
+
+<span class="small">24×24 visualization runs · 8 agents · 4 MPI ranks · ring policy. Matched starts and goal across no sharing and K = 1, 5, 10, and 20. Solid curves show coverage and dashed curves show redundancy. Moving dots indicate logical MPI deliveries. The 64×64 behavioral results are on the preceding slide.</span>
 
 ---
 
