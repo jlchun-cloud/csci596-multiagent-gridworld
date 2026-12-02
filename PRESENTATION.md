@@ -44,6 +44,16 @@ Julia Chun · Vaidehi — CSCI 596
 
 ---
 
+## How MPI Allgatherv works
+
+![w:1000](figures/mpi_allgatherv.png)
+
+*Every K rounds, ranks exchange newly explored cells
+using variable-sized messages. Each rank receives
+and merges the combined exploration updates.*
+
+---
+
 ## Decentralized Agent Policy
 
 ![w:790](visualization/replay/journal/media/policy_fast.gif)
