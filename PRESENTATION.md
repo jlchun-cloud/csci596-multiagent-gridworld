@@ -42,14 +42,6 @@ Julia Chun · Vaidehi — CSCI 596
 
 ---
 
-## Decentralized Agent Policy
-
-![w:790](visualization/replay/journal/media/policy_fast.gif)
-
-<span class="small">Each agent independently searches for nearby unexplored cells using private memory and periodically shared information. Conceptual illustration of the exploration policy.</span>
-
----
-
 ## Animated multi-agent exploration
 
 ![w:790](visualization/replay/journal/media/exploration.gif)
