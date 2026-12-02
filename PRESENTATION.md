@@ -21,6 +21,8 @@ Julia Chun · Vaidehi — CSCI 596
 
 ![w:900](figures/exploration_no_sharing_vs_k1.png)
 
+![w:1100](figures/exploration_legend.png)
+
 <span class="small">Same 64×64 world, 8 agents, 200 rounds. Left: no sharing (goal not found, 21.7% redundant). Right: share every round (goal at round 124, 8.5% redundant).</span>
 
 ---
